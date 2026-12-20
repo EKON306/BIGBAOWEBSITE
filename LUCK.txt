@@ -1,0 +1,47 @@
+from pathlib import Path
+
+path = Path("/mnt/data/bigbao_express_website.html")
+html = path.read_text(encoding="utf-8")
+
+locations_section = r'''
+  <section id="locations">
+    <div class="section-wrap">
+      <div class="section-kicker">Find your bao fix</div>
+      <h2>We're around.</h2>
+      <p class="intro">BigBao Express is serving up bold bao flavours across these cities.</p>
+      <div class="locations-grid">
+        <article class="location-card"><span>01</span><h3>Bengaluru</h3><p>BLR</p></article>
+        <article class="location-card"><span>02</span><h3>Goa</h3><p>GOA</p></article>
+        <article class="location-card"><span>03</span><h3>Visakhapatnam</h3><p>VIZAG</p></article>
+        <article class="location-card"><span>04</span><h3>Kolkata</h3><p>CCU</p></article>
+        <article class="location-card"><span>05</span><h3>Ranchi</h3><p>IXR</p></article>
+        <article class="location-card"><span>06</span><h3>Bhubaneswar</h3><p>BBI</p></article>
+      </div>
+    </div>
+  </section>
+'''
+
+css_addition = r'''
+.locations-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:35px}
+.location-card{background:var(--blue);border:2px solid var(--ink);padding:24px;min-height:145px;position:relative;transition:.2s}
+.location-card:nth-child(2n){background:var(--yellow)}
+.location-card:hover{transform:translateY(-5px);box-shadow:7px 7px 0 var(--red)}
+.location-card span{font-size:.75rem;font-weight:1000;letter-spacing:2px}
+.location-card h3{font-size:1.65rem;text-transform:uppercase;letter-spacing:-1px;margin:24px 0 4px}
+.location-card p{margin:0;font-weight:900;font-size:.78rem;letter-spacing:2px;color:var(--red)}
+@media(max-width:850px){.locations-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.locations-grid{gap:10px}.location-card{padding:17px;min-height:130px}.location-card h3{font-size:1.25rem}}
+'''
+
+if 'id="locations"' not in html:
+    html = html.replace('</style>', css_addition + '\n</style>')
+    html = html.replace('<a href="#menu">Menu</a><a href="#contact">Contact</a>',
+                        '<a href="#menu">Menu</a><a href="#locations">Locations</a><a href="#contact">Contact</a>')
+    # Existing nav may use lower-case href strings; robustly insert before Contact.
+    if 'href="#locations"' not in html:
+        html = html.replace('<a href="#contact">Contact</a>',
+                            '<a href="#locations">Locations</a><a href="#contact">Contact</a>')
+    html = html.replace('  <section class="contact" id="contact">', locations_section + '\n  <section class="contact" id="contact">')
+    path.write_text(html, encoding="utf-8")
+
+print(f"Updated website: {path} ({path.stat().st_size:,} bytes)")
